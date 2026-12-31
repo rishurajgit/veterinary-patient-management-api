@@ -109,6 +109,13 @@ def delete_owner(
 
     owner = get_owner_by_id(db, owner_id)
 
+    # soft deleted pets count too, so their records keep an owner
+    if db.query(Pet).filter(Pet.owner_id == owner_id).first():
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot delete an owner who has pets"
+        )
+
     db.delete(owner)
 
     db.commit()
