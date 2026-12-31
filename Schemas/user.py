@@ -7,7 +7,7 @@ class UserCreate(BaseModel):
     name: str
     email: EmailStr
     password: str = Field(min_length = 8, max_length= 16)
-    role: str
+    role: UserRole
     
     
 #schema for user login
