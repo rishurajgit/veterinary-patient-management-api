@@ -8,7 +8,19 @@ from sqlalchemy import or_
 
 #recieves validated data from the schema
 
+def check_email_available(db: Session, email: str, owner_id: int | None = None):
+    existing_owner = db.query(Owner).filter(Owner.email == email).first()
+
+    if existing_owner and existing_owner.id != owner_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already exists"
+        )
+
+
 def create_owner(db:Session, owner: OwnerCreate):
+    check_email_available(db, owner.email)
+
     new_owner = Owner(
         name = owner.name,
         phone = owner.phone,
@@ -92,6 +104,9 @@ def update_owner(
     owner = get_owner_by_id(db, owner_id)
 
     update_data = owner_data.model_dump(exclude_unset=True)
+
+    if update_data.get("email") is not None:
+        check_email_available(db, update_data["email"], owner_id)
 
     for key, value in update_data.items():
         setattr(owner, key, value)
