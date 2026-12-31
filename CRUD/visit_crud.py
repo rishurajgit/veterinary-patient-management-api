@@ -2,6 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from Models.Visit import Visit
+from Models.Pets import Pet
 from Schemas.visit import VisitCreate
 
 
@@ -10,6 +11,12 @@ def create_visit(
     pet_id: int,
     visit_data: VisitCreate
 ):
+
+    if db.query(Pet).filter(Pet.id == pet_id).first() is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Pet not found"
+        )
 
     try:
 
@@ -70,6 +77,9 @@ def update_visit(
         db.refresh(visit)
 
         return visit
+
+    except HTTPException:
+        raise
 
     except Exception as e:
         raise HTTPException(
