@@ -3,11 +3,14 @@ from sqlalchemy.orm import Session
 from Models.Pets import Pet
 from Schemas.pet import PetCreate
 from Models.Visit import Visit
+from CRUD.owner_crud import get_owner_by_id
 from datetime import datetime
 
 
 
 def create_pet(db: Session, pet_data: PetCreate):
+    get_owner_by_id(db, pet_data.owner_id)  # 404 if the owner does not exist
+
     try:
         #Create pet object
         new_pet = Pet(
@@ -132,6 +135,8 @@ def update_pet(db, pet_id: int, pet_data: PetCreate):
             status_code=404,
             detail="Pet not found"
         )
+
+    get_owner_by_id(db, pet_data.owner_id)  # 404 if the owner does not exist
 
     pet_to_update.pet_name = pet_data.petname
     pet_to_update.species = pet_data.species
