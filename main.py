@@ -199,7 +199,8 @@ def get_pet_visits(pet_id:int, db: Session = Depends(get_db)): # Get database se
 @app.post("/Owners", tags =["Owners"])
 def create_owner_data(
     owner: OwnerCreate,
-    db : Session = Depends(get_db)
+    db : Session = Depends(get_db),
+    current_user = Depends(get_current_user)
 ):
     return{
         create_owner(db, owner)
@@ -243,6 +244,7 @@ def update_owner_data(
     owner_id: int,
     owner: OwnerUpdate,
     db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
 ):
     return update_owner(
         db,
@@ -255,6 +257,7 @@ def update_owner_data(
 def delete_owner_data(
     owner_id: int,
     db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
 ):
     return delete_owner(
         db,
